@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI绘画 | Seedance2.0 AI漫剧</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mainBlue: '#3b7bff',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body{
+            background-color:#f4f5f7;
+            font-family:system-ui;
+        }
+        .btn-main{
+            background: linear-gradient(180deg,#508cff,#326fff);
+            box-shadow:0 4px 14px #3b7bff60;
+        }
+    </style>
+</head>
+<body class="max-w-md mx-auto bg-gray-100 min-h-screen pb-24">
+    <!--顶部返回栏-->
+    <div class="bg-white px-4 py-3 flex items-center shadow-sm">
+        <a href="index.html" class="text-gray-700 text-lg">
+            <i class="fa fa-arrow-left"></i>
+        </a>
+        <h2 class="flex-1 text-center font-bold text-lg">AI绘画</h2>
+        <span class="w-6"></span>
+    </div>
+
+    <div class="p-4">
+        <!-- 选择项目剧本 -->
+        <div class="bg-white rounded-xl p-4 mb-4">
+            <label class="text-gray-700 font-medium">选择已保存剧本</label>
+            <select id="scriptSelect" class="w-full mt-2 border border-gray-200 rounded-lg p-3">
+                <option value="">--请选择剧本--</option>
+            </select>
+        </div>
+
+        <!-- 选择角色 -->
+        <div class="bg-white rounded-xl p-4 mb-4">
+            <label class="text-gray-700 font-medium">绑定角色（从角色库选取，加到绘图提示词）</label>
+            <div id="roleSelectWrap" class="mt-2 space-y-2">
+                <div class="text-gray-400 text-sm">暂无角色，请前往角色库新建</div>
+            </div>
+        </div>
+
+        <!-- 绘图风格设置 -->
+        <div class="bg-white rounded-xl p-4 mb-4">
+            <label class="text-gray-700 font-medium">漫图风格</label>
+            <select id="styleSelect" class="w-full mt-2 border border-gray-200 rounded-lg p-3">
+                <option value="二次元动态漫，9:16竖屏，电影级光影，细腻手绘，高清">二次元动态漫</option>
+                <option value="影视写实漫，9:16竖屏，氛围感，胶片质感，高细节">影视漫</option>
+                <option value="古风漫画，9:16竖屏，水墨质感，精致线稿">古风漫画</option>
+            </select>
+            <div class="mt-3">
+                <label class="text-gray-600 text-sm">负面提示词</label>
+                <textarea id="negPrompt" rows="2" class="w-full mt-1 border border-gray-200 rounded-lg p-3 resize-none" placeholder="畸形，多手指，模糊，低画质，水印，文字">畸形，多手指，模糊，低画质，水印，文字</textarea>
+            </div>
+        </div>
+
+        <!-- 分镜列表，批量生成 -->
+        <div class="bg-white rounded-xl p-4 mb-4">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-bold text-gray-700">分镜预览</h3>
+                <button id="batchGenBtn" class="btn-main py-2 px-3 rounded-lg text-white text-sm">批量生成画面</button>
+            </div>
+            <div id="shotPaintList" class="space-y-3 max-h-64 overflow-y-auto">
+                <div class="text-gray-400 text-center py-4">选择剧本后加载分镜</div>
+            </div>
+        </div>
+
+        <!-- 生成图片结果区域 -->
+        <div class="bg-white rounded-xl p-4">
+            <h3 class="font-bold text-gray-700 mb-3">生成画面资产</h3>
+            <div id="imgResultWrap" class="grid grid-cols-2 gap-3">
+                <div class="text-gray-400 text-center py-6 col-span-2">生成的图片展示在这里</div>
+            </div>
+        </div>
+    </div>
+
+    <!--底部导航-->
+    <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t flex justify-around py-2">
+        <div class="text-center">
+            <i class="fa fa-book text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">AI漫剧</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-paint-brush text-xl text-mainBlue"></i>
+            <p class="text-xs mt-1 text-mainBlue">AI绘画</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-play text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">AI视频</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-wrench text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">工具箱</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-user-circle text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">我的</p>
+        </div>
+    </div>
+
+    <script>
+        // 绘图API配置，替换成你的绘图API
+        const IMG_API_KEY = "填入你的绘图API Key";
+        const IMG_API_URL = "https://xxx绘图接口地址";
+
+        let currentShotList = [];
+        let selectedRoleDesc = "";
+
+        // 页面加载：读取本地剧本列表 + 角色列表
+        window.onload = function(){
+            loadScriptList();
+            loadRoleList();
+        }
+
+        // 加载剧本下拉选项
+        function loadScriptList(){
+            const sel = document.getElementById("scriptSelect");
+            sel.innerHTML = `<option value="">--请选择剧本--</option>`;
+            for(let i=0; i<localStorage.length;i++){
+                const k = localStorage.key(i);
+                if(k.startsWith("script_")){
+                    const name = k.replace("script_","");
+                    sel.innerHTML += `<option value="${k}">${name}</option>`;
+                }
+            }
+            sel.onchange = function(){
+                const key = this.value;
+                if(!key) return;
+                const raw = localStorage.getItem(key);
+                document.getElementById("shotPaintList").innerText = raw;
+            }
+        }
+
+        // 加载角色选择
+        function loadRoleList(){
+            const wrap = document.getElementById("roleSelectWrap");
+            const raw = localStorage.getItem("roleList");
+            if(!raw){
+                wrap.innerHTML = `<div class="text-gray-400 text-sm">暂无角色，请前往角色库新建</div>`;
+                return;
+            }
+            const list = JSON.parse(raw);
+            let html = "";
+            list.forEach((item,idx)=>{
+                html += `
+                <label class="flex items-center gap-2 border p-2 rounded-lg">
+                    <input type="checkbox" class="roleCheck" data-desc="${item.desc}">
+                    <span class="text-sm">${item.name}</span>
+                </label>
+                `
+            })
+            wrap.innerHTML = html;
+            //监听勾选角色，合并角色描述
+            document.querySelectorAll(".roleCheck").forEach(el=>{
+                el.onchange = collectRoleDesc;
+            })
+        }
+        function collectRoleDesc(){
+            let descArr = [];
+            document.querySelectorAll(".roleCheck:checked").forEach(cb=>{
+                descArr.push(cb.dataset.desc);
+            })
+            selectedRoleDesc = descArr.join(",");
+        }
+
+        //批量生成按钮
+        document.getElementById("batchGenBtn").onclick = async function(){
+            alert("这里对接绘图API，会把【角色描述+分镜画面+风格】合并成绘图提示词，调用接口生成图片");
+            //真实接入绘图API的逻辑写在这里
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>智能编剧 | Seedance2.0 AI漫剧</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mainBlue: '#3b7bff',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body{
+            background-color:#f4f5f7;
+            font-family:system-ui;
+        }
+        .btn-main{
+            background: linear-gradient(180deg,#508cff,#326fff);
+            box-shadow:0 4px 14px #3b7bff60;
+        }
+    </style>
+</head>
+<body class="max-w-md mx-auto bg-gray-100 min-h-screen pb-24">
+    <!--顶部返回栏-->
+    <div class="bg-white px-4 py-3 flex items-center shadow-sm">
+        <a href="index.html" class="text-gray-700 text-lg">
+            <i class="fa fa-arrow-left"></i>
+        </a>
+        <h2 class="flex-1 text-center font-bold text-lg">智能编剧</h2>
+        <span class="w-6"></span>
+    </div>
+
+    <div class="p-4">
+        <!--项目名称输入-->
+        <div class="bg-white rounded-xl p-4 mb-4">
+            <label class="text-gray-700 font-medium">漫剧项目名称</label>
+            <input id="projectName" class="w-full mt-2 border border-gray-200 rounded-lg p-3 outline-mainBlue" placeholder="例：兜兜转转还是你">
+        </div>
+
+        <!--原文输入框-->
+        <div class="bg-white rounded-xl p-4 mb-4">
+            <label class="text-gray-700 font-medium">粘贴小说原文</label>
+            <textarea id="novelText" rows="8" class="w-full mt-2 border border-gray-200 rounded-lg p-3 resize-none outline-mainBlue" placeholder="粘贴你的小说章节，AI会自动拆分成漫剧分镜：镜头序号｜景别｜画面描述｜台词｜时长"></textarea>
+            <button id="genScriptBtn" class="btn-main w-full mt-4 rounded-lg py-3 text-white font-bold">
+                <i class="fa fa-magic mr-2"></i>一键生成分镜脚本
+            </button>
+        </div>
+
+        <!--分镜结果区域-->
+        <div class="bg-white rounded-xl p-4">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-bold text-gray-700">分镜脚本预览</h3>
+                <button id="addShotBtn" class="text-mainBlue text-sm"><i class="fa fa-plus"></i>新增镜头</button>
+            </div>
+            <div id="shotList" class="space-y-3">
+                <div class="text-gray-400 text-center py-6">粘贴小说，点击生成，分镜将展示在此</div>
+            </div>
+            <div class="flex gap-2 mt-4">
+                <button id="saveScriptBtn" class="flex-1 bg-gray-100 py-3 rounded-lg text-gray-700">保存剧本</button>
+                <button id="toPaintBtn" class="flex-1 btn-main py-3 rounded-lg text-white">前往生成画面</button>
+            </div>
+        </div>
+    </div>
+
+    <!--底部导航-->
+    <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t flex justify-around py-2">
+        <div class="text-center">
+            <i class="fa fa-book text-xl text-mainBlue"></i>
+            <p class="text-xs mt-1 text-mainBlue">AI漫剧</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-paint-brush text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">AI绘画</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-play text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">AI视频</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-wrench text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">工具箱</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-user-circle text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">我的</p>
+        </div>
+    </div>
+
+    <script>
+        // =====================【在这里填入你的API信息】=====================
+        const API_KEY = "填入你的DeepSeek/大模型API Key";
+        const API_URL = "https://api.deepseek.com/v1/chat/completions";
+        // =================================================================
+
+        const systemPrompt = `你是专业漫剧编剧，把小说文本拆成适合9:16竖屏短视频漫剧的分镜。
+严格只输出JSON数组，不要任何多余解释、前言、markdown。
+数组内每个对象必须包含这5个字段：
+shotId:镜头序号（数字）,
+sceneType:景别（只能是：特写/近景/中景/全景）,
+visual:画面详细描述，漫画风格，适合AI绘图，竖屏构图，
+dialogue:人物台词，无台词填""，
+duration:镜头时长（字符串，2~4秒）
+`;
+
+        const shotListEl = document.getElementById("shotList");
+        const genBtn = document.getElementById("genScriptBtn");
+
+        genBtn.onclick = async function(){
+            const text = document.getElementById("novelText").value.trim();
+            if(!text){
+                alert("请粘贴小说原文！");
+                return;
+            }
+            shotListEl.innerHTML = `<div class="text-mainBlue text-center py-6">AI正在拆分手绘分镜，请稍等...</div>`;
+
+            try{
+                const res = await fetch(API_URL,{
+                    method:"POST",
+                    headers:{
+                        "Content-Type":"application/json",
+                        "Authorization":`Bearer ${API_KEY}`
+                    },
+                    body:JSON.stringify({
+                        model:"deepseek-chat",
+                        messages:[
+                            {"role":"system","content":systemPrompt},
+                            {"role":"user","content":text}
+                        ],
+                        temperature:0.6
+                    })
+                })
+                const data = await res.json();
+                const rawJson = data.choices[0].message.content.trim();
+                const shotArr = JSON.parse(rawJson);
+                renderShots(shotArr);
+            }catch(err){
+                console.error(err);
+                shotListEl.innerHTML = `<div class="text-red-500 text-center py-6">AI调用失败，请检查API Key和网络</div>`;
+            }
+        }
+
+        // 渲染分镜列表
+        function renderShots(list){
+            let html = "";
+            list.forEach(item=>{
+                html += `
+                <div class="border border-gray-200 rounded-lg p-3">
+                    <div class="font-bold mb-2">镜头${item.shotId} 【${item.sceneType}】</div>
+                    <div class="text-sm text-gray-600 mb-1"><span class="font-medium">画面：</span>${item.visual}</div>
+                    <div class="text-sm text-gray-600 mb-1"><span class="font-medium">台词：</span>${item.dialogue||"无"}</div>
+                    <div class="text-sm text-gray-600"><span class="font-medium">时长：</span>${item.duration}秒</div>
+                    <div class="flex gap-2 mt-2">
+                        <button onclick="editShot(this)" class="text-blue-500 text-xs">编辑</button>
+                        <button onclick="delShot(this)" class="text-red-500 text-xs">删除</button>
+                    </div>
+                </div>
+                `;
+            })
+            shotListEl.innerHTML = html;
+        }
+
+        // 新增空白镜头
+        document.getElementById("addShotBtn").onclick = function(){
+            const emptyShot = [{shotId:"new",sceneType:"近景",visual:"请填写画面描述",dialogue:"",duration:"3"}];
+            renderShots(emptyShot);
+        }
+
+        // 保存剧本到本地浏览器缓存
+        document.getElementById("saveScriptBtn").onclick = function(){
+            const name = document.getElementById("projectName").value;
+            const content = shotListEl.innerText;
+            localStorage.setItem("script_"+name,content);
+            alert("剧本保存到本地成功！");
+        }
+
+        // 前往AI绘画页面（后续对接paint.html）
+        document.getElementById("toPaintBtn").onclick = function(){
+            window.location.href="paint.html";
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Seedance2.0 - AI漫剧</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mainBlue: '#3b7bff',
+                        redTag: '#ff4444',
+                        cardBg: '#ffffff',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body{
+            background-color:#f4f5f7;
+            font-family:system-ui;
+        }
+        .banner-bg{
+            background: linear-gradient(145deg,#152b66,#204899);
+        }
+        .btn-main{
+            background: linear-gradient(180deg,#508cff,#326fff);
+            box-shadow:0 4px 14px #3b7bff60;
+        }
+        .scroll-x{
+            overflow-x:auto;
+            scrollbar-width:none;
+        }
+        .scroll-x::-webkit-scrollbar{
+            display:none;
+        }
+    </style>
+</head>
+<body class="max-w-md mx-auto bg-gray-100 min-h-screen">
+    <!--顶部Banner-->
+    <div class="banner-bg px-4 py-8 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-30">
+            <img src="https://p3-flow-image-sign.byteimg.com/tos-cn-i-a9rns2rl98/00043013409c403890d4140020020311~tplv-a9rns2rl98-image.image" class="w-full h-full object-cover">
+        </div>
+        <div class="relative z-10">
+            <span class="bg-redTag px-3 py-1 rounded-lg text-sm font-bold">Seedance2.0</span>
+            <h1 class="text-[28px] font-bold mt-2">从0到1打造AI漫剧</h1>
+            <p class="text-lg opacity-90">AI全流程生成 角色一致性技术</p>
+        </div>
+    </div>
+
+    <!-- 开始创作按钮 -->
+    <div class="bg-white rounded-2xl -mt-6 mx-4 p-6 relative z-10">
+        <a href="script.html">
+            <button class="btn-main w-full rounded-xl py-4 text-white text-xl font-bold flex items-center justify-center gap-2">
+                <i class="fa fa-play-circle-o text-2xl"></i>
+                开始创作漫剧
+            </button>
+        </a>
+
+        <!-- 5大功能入口 -->
+        <div class="grid grid-cols-5 mt-6 gap-2">
+            <div class="text-center">
+                <div class="w-10 h-10 mx-auto flex items-center justify-center">
+                    <i class="fa fa-pencil text-2xl text-gray-700"></i>
+                </div>
+                <p class="text-sm mt-1 text-gray-700">智能编剧</p>
+            </div>
+            <div class="text-center">
+                <div class="w-10 h-10 mx-auto flex items-center justify-center">
+                    <i class="fa fa-user text-2xl text-gray-700"></i>
+                </div>
+                <p class="text-sm mt-1 text-gray-700">角色库</p>
+            </div>
+            <div class="text-center">
+                <div class="w-10 h-10 mx-auto flex items-center justify-center">
+                    <i class="fa fa-cubes text-2xl text-gray-700"></i>
+                </div>
+                <p class="text-sm mt-1 text-gray-700">场景库</p>
+            </div>
+            <div class="text-center">
+                <div class="w-10 h-10 mx-auto flex items-center justify-center">
+                    <i class="fa fa-star text-2xl text-gray-700"></i>
+                </div>
+                <p class="text-sm mt-1 text-gray-700">道具库</p>
+            </div>
+            <div class="text-center">
+                <div class="w-10 h-10 mx-auto flex items-center justify-center">
+                    <i class="fa fa-briefcase text-2xl text-gray-700"></i>
+                </div>
+                <p class="text-sm mt-1 text-gray-700">资产管理</p>
+            </div>
+        </div>
+    </div>
+
+    <!--题材标签横向滚动-->
+    <div class="px-4 mt-4">
+        <div class="scroll-x flex gap-3 py-2">
+            <span class="bg-mainBlue/10 text-mainBlue px-4 py-2 rounded-full whitespace-nowrap font-medium">热门</span>
+            <span class="bg-white px-4 py-2 rounded-full whitespace-nowrap text-gray-600">玄幻修仙</span>
+            <span class="bg-white px-4 py-2 rounded-full whitespace-nowrap text-gray-600">都市言情</span>
+            <span class="bg-white px-4 py-2 rounded-full whitespace-nowrap text-gray-600">末日降临</span>
+            <span class="bg-white px-4 py-2 rounded-full whitespace-nowrap text-gray-600">年代文</span>
+        </div>
+    </div>
+
+    <!--作品卡片区域 两列布局-->
+    <div class="px-4 mt-4 grid grid-cols-2 gap-3 pb-20">
+        <!--卡片1-->
+        <div class="bg-white rounded-xl overflow-hidden relative">
+            <div class="absolute top-2 right-2 bg-orange-400 text-white px-2 py-0.5 text-xs rounded">动态漫</div>
+            <img src="https://p3-flow-image-sign.byteimg.com/tos-cn-i-a9rns2rl98/911112010934441884012d2404121111~tplv-a9rns2rl98-image.image" class="w-full aspect-[3/4] object-cover">
+            <div class="absolute bottom-0 left-0 right-0 p-2">
+                <p class="text-[clamp(18px,4vw,24px)] font-bold text-pink-500 text-center leading-tight">兜兜转转<br>还是你</p>
+            </div>
+        </div>
+        <!--卡片2-->
+        <div class="bg-white rounded-xl overflow-hidden relative">
+            <div class="absolute top-2 right-2 bg-blue-500 text-white px-2 py-0.5 text-xs rounded">影视漫</div>
+            <img src="https://p3-flow-image-sign.byteimg.com/tos-cn-i-a9rns2rl98/222112010934441884012d2404121111~tplv-a9rns2rl98-image.image" class="w-full aspect-[3/4] object-cover">
+            <div class="absolute bottom-0 left-0 right-0 p-2">
+                <p class="text-[clamp(18px,4vw,24px)] font-bold text-white text-center leading-tight">无限坠落</p>
+            </div>
+        </div>
+    </div>
+
+    <!--底部导航栏 固定在页面最下方-->
+    <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t flex justify-around py-2">
+        <div class="text-center">
+            <i class="fa fa-book text-xl text-mainBlue"></i>
+            <p class="text-xs mt-1 text-mainBlue">AI漫剧</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-paint-brush text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">AI绘画</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-play text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">AI视频</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-wrench text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">工具箱</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-user-circle text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">我的</p>
+        </div>
+    </div>
+</body>
+</html>

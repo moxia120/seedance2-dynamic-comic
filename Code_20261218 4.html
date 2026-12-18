@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>角色库 | Seedance2.0 AI漫剧</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mainBlue: '#3b7bff',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body{
+            background-color:#f4f5f7;
+            font-family:system-ui;
+        }
+        .btn-main{
+            background: linear-gradient(180deg,#508cff,#326fff);
+            box-shadow:0 4px 14px #3b7bff60;
+        }
+        .avatar-preview{
+            object-fit:cover;
+        }
+    </style>
+</head>
+<body class="max-w-md mx-auto bg-gray-100 min-h-screen pb-24">
+    <!--顶部返回栏-->
+    <div class="bg-white px-4 py-3 flex items-center shadow-sm">
+        <a href="index.html" class="text-gray-700 text-lg">
+            <i class="fa fa-arrow-left"></i>
+        </a>
+        <h2 class="flex-1 text-center font-bold text-lg">角色库</h2>
+        <span class="w-6"></span>
+    </div>
+
+    <div class="p-4">
+        <!--新建角色表单-->
+        <div class="bg-white rounded-xl p-4 mb-4">
+            <h3 class="font-bold text-gray-700 mb-3">新建角色</h3>
+            <!--图片上传预览-->
+            <div class="mb-3">
+                <label class="text-gray-700 text-sm">角色参考图（用来固定人物长相，防止变脸）</label>
+                <div class="mt-2 border-dashed border-2 border-gray-200 rounded-lg p-4 text-center">
+                    <input type="file" id="avatarInput" accept="image/*" class="hidden">
+                    <img id="avatarPreview" class="avatar-preview w-32 h-32 rounded-lg mx-auto hidden">
+                    <div id="uploadTip">
+                        <i class="fa fa-upload text-2xl text-gray-400"></i>
+                        <p class="text-gray-400 text-sm mt-1">点击上传图片</p>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="text-gray-700 text-sm">角色名称</label>
+                <input id="roleName" class="w-full mt-1 border border-gray-200 rounded-lg p-3 outline-mainBlue" placeholder="例：陆衍">
+            </div>
+            <div class="mb-3">
+                <label class="text-gray-700 text-sm">角色特征描述（发型、五官、服饰、气质）</label>
+                <textarea id="roleDesc" rows="4" class="w-full mt-1 border border-gray-200 rounded-lg p-3 resize-none outline-mainBlue" placeholder="黑发，剑眉，清冷少年，黑色古风劲装"></textarea>
+            </div>
+            <button id="saveRoleBtn" class="btn-main w-full rounded-lg py-3 text-white font-bold">保存角色到资产库</button>
+        </div>
+
+        <!--角色卡片列表-->
+        <div class="bg-white rounded-xl p-4">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-bold text-gray-700">我的角色资产</h3>
+                <span class="text-sm text-gray-400">本地存储</span>
+            </div>
+            <div id="roleList" class="grid grid-cols-2 gap-3">
+                <div class="text-gray-400 text-center py-6 col-span-2">暂无角色，上传创建</div>
+            </div>
+        </div>
+    </div>
+
+    <!--底部导航-->
+    <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t flex justify-around py-2">
+        <div class="text-center">
+            <i class="fa fa-book text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">AI漫剧</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-paint-brush text-xl text-mainBlue"></i>
+            <p class="text-xs mt-1 text-mainBlue">AI绘画</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-play text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">AI视频</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-wrench text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">工具箱</p>
+        </div>
+        <div class="text-center">
+            <i class="fa fa-user-circle text-xl text-gray-500"></i>
+            <p class="text-xs mt-1 text-gray-500">我的</p>
+        </div>
+    </div>
+
+    <script>
+        const avatarInput = document.getElementById('avatarInput');
+        const avatarPreview = document.getElementById('avatarPreview');
+        const uploadTip = document.getElementById('uploadTip');
+        let avatarBase64 = "";
+
+        // 点击区域唤起文件选择
+        uploadTip.parentElement.onclick = ()=>{
+            avatarInput.click();
+        }
+        avatarInput.onchange = function(e){
+            const file = e.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event){
+                avatarBase64 = event.target.result;
+                avatarPreview.src = avatarBase64;
+                avatarPreview.classList.remove("hidden");
+                uploadTip.classList.add("hidden");
+            }
+            reader.readAsDataURL(file);
+        }
+
+        // 角色列表容器
+        const roleListEl = document.getElementById("roleList");
+
+        // 加载本地保存角色
+        function loadRoles(){
+            const raw = localStorage.getItem("roleList");
+            if(!raw){
+                roleListEl.innerHTML = `<div class="text-gray-400 text-center py-6 col-span-2">暂无角色，上传创建</div>`;
+                return [];
+            }
+            const list = JSON.parse(raw);
+            renderRoles(list);
+            return list;
+        }
+        function renderRoles(list){
+            if(list.length <=0){
+                roleListEl.innerHTML = `<div class="text-gray-400 text-center py-6 col-span-2">暂无角色，上传创建</div>`;
+                return;
+            }
+            let html = "";
+            list.forEach((item,idx)=>{
+                html += `
+                <div class="border border-gray-200 rounded-lg overflow-hidden">
+                    <img src="${item.img}" class="w-full aspect-[3/4] object-cover">
+                    <div class="p-2">
+                        <p class="font-bold text-sm">${item.name}</p>
+                        <p class="text-gray-500 text-xs line-clamp-2">${item.desc}</p>
+                        <div class="flex justify-between mt-2">
+                            <button onclick="copyRolePrompt(${idx})" class="text-mainBlue text-xs">复制提示词</button>
+                            <button onclick="delRole(${idx})" class="text-red-500 text-xs">删除</button>
+                        </div>
+                    </div>
+                </div>
+                `
+            })
+            roleListEl.innerHTML = html;
+        }
+
+        // 保存角色按钮
+        document.getElementById("saveRoleBtn").onclick = function(){
+            const name = document.getElementById("roleName").value.trim();
+            const desc = document.getElementById("roleDesc").value.trim();
+            if(!name){
+                alert("请填写角色名称");
+                return;
+            }
+            if(!avatarBase64){
+                alert("请上传角色参考图片");
+                return;
+            }
+            const roles = loadRoles();
+            roles.push({
+                name,
+                desc,
+                img:avatarBase64
+            });
+            localStorage.setItem("roleList",JSON.stringify(roles));
+            alert("角色保存成功！可在AI绘图页面调用");
+            //清空表单
+            document.getElementById("roleName").value = "";
+            document.getElementById("roleDesc").value = "";
+            avatarBase64 = "";
+            avatarPreview.classList.add("hidden");
+            uploadTip.classList.remove("hidden");
+            loadRoles();
+        }
+
+        //复制角色描述提示词
+        window.copyRolePrompt = function(idx){
+            const roles = JSON.parse(localStorage.getItem("roleList"));
+            const text = roles[idx].desc;
+            navigator.clipboard.writeText(text).then(()=>{
+                alert("角色特征已复制，粘贴到AI绘图提示词");
+            })
+        }
+        //删除角色
+        window.delRole = function(idx){
+            const roles = JSON.parse(localStorage.getItem("roleList"));
+            roles.splice(idx,1);
+            localStorage.setItem("roleList",JSON.stringify(roles));
+            loadRoles();
+        }
+
+        //页面载入读取角色
+        window.onload = function(){
+            loadRoles();
+        }
+    </script>
+</body>
+</html>
